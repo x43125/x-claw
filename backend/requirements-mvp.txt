@@ -1,0 +1,41 @@
+# MVP 核心依赖 - 只包含运行基础功能所需的最小包集
+# 注意：这是MVP测试版本，完整版本请使用 requirements.txt
+
+# Web框架
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# 数据库
+sqlalchemy==2.0.25
+alembic==1.13.1
+pymysql==1.1.0
+cryptography==41.0.7
+redis==5.0.1
+
+# 认证授权
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# 数据验证
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# 日志
+loguru==0.7.2
+
+# 工具
+httpx==0.26.0
+aiofiles==23.2.1
+python-dotenv==1.0.0
+
+# 其他
+python-dateutil==2.8.2
+pytz==2024.1
+
+# ===== AI相关依赖（MVP不需要，稍后安装）=====
+# langchain==0.1.6
+# langchain-openai==0.0.5
+# pymilvus==2.3.5
+# elasticsearch==8.11.1
+# celery==5.3.6

@@ -72,60 +72,67 @@ x-claw/
 
 ## 🚀 快速开始
 
-### 环境要求
+### 🎯 一键启动（推荐）
 
-- Python 3.10+
-- Node.js 18+
-- Docker & Docker Compose
-- MySQL 8.0+
-- Redis 7.0+
-- Milvus 2.3+
-- Elasticsearch 8.0+
+我们提供了自动化脚本来快速设置和启动系统：
 
-### 安装步骤
+```bash
+# 1. 环境设置（首次使用）
+./setup.sh
+
+# 2. 启动服务
+./start.sh
+
+# 3. 在新终端启动前端
+cd frontend && npm run dev
+```
+
+详细说明请查看：[最小化测试指南](docs/minimal-test-guide.md)
+
+### 📋 环境要求
+
+- **Conda**: Miniconda或Anaconda（用于Python环境管理）
+- **Docker**: 用于运行外部服务（MySQL、Redis、Daytona等）
+- **Node.js**: 18+版本
+
+### 🔧 手动安装步骤
+
+如果需要手动安装，请按以下步骤操作：
 
 #### 1. 克隆项目
 
 ```bash
-git clone https://github.com/your-username/x-claw.git
+git clone https://github.com/x43125/x-claw.git
 cd x-claw
 ```
 
-#### 2. 启动依赖服务
+#### 2. 创建Conda环境
 
 ```bash
-docker-compose up -d mysql redis milvus elasticsearch
+# 创建并激活环境
+conda create -n x-claw python=3.10 -y
+conda activate x-claw
 ```
 
-#### 3. 配置环境变量
+#### 3. 启动Docker服务
 
-创建 `backend/.env` 文件：
+```bash
+# 启动最小化Docker服务（MySQL、Redis、Daytona）
+docker-compose -f docker-compose.minimal.yml up -d
 
-```env
-# 数据库配置
-DATABASE_URL=mysql://root:password@localhost:3306/xclaw
-REDIS_URL=redis://localhost:6379
-
-# JWT配置
-SECRET_KEY=your-secret-key
-ACCESS_TOKEN_EXPIRE_MINUTES=120
-
-# 大模型配置
-DEFAULT_LLM_PROVIDER=openai
-DEFAULT_LLM_MODEL=gpt-4
-
-# 沙箱配置
-DAYTONA_API_BASE=http://localhost:3000
-DAYTONA_API_KEY=your-daytona-api-key
-
-# 飞书配置
-FEISHU_APP_ID=your-app-id
-FEISHU_APP_SECRET=your-app-secret
-FEISHU_ENCRYPT_KEY=your-encrypt-key
-FEISHU_VERIFICATION_TOKEN=your-token
+# 或启动完整服务栈
+docker-compose up -d
 ```
 
-#### 4. 安装后端依赖
+#### 4. 配置环境变量
+
+```bash
+cd backend
+cp .env.example .env
+# 编辑.env文件配置必要参数
+```
+
+#### 5. 安装后端依赖
 
 ```bash
 cd backend
@@ -133,30 +140,59 @@ pip install -r requirements.txt
 alembic upgrade head
 ```
 
-#### 5. 启动后端服务
+#### 6. 启动后端服务
 
 ```bash
+cd backend
 uvicorn app.main:app --reload --port 8000
 ```
 
-#### 6. 安装前端依赖
+#### 7. 安装前端依赖
 
 ```bash
 cd frontend
 npm install
 ```
 
-#### 7. 启动前端服务
+#### 8. 启动前端服务
 
 ```bash
+cd frontend
 npm run dev
 ```
 
-#### 8. 访问应用
+#### 9. 访问应用
 
 - 前端界面: http://localhost:3000
 - API文档: http://localhost:8000/docs
-- 管理后台: http://localhost:8000/admin
+- 健康检查: http://localhost:8000/api/v1/health
+
+### 🐳 Docker服务说明
+
+系统使用Docker运行以下外部服务：
+
+#### 最小化配置（docker-compose.minimal.yml）
+- **MySQL 8.0**: 主数据库
+- **Redis 7.0**: 缓存和会话存储
+
+#### 完整配置（docker-compose.yml）
+- 所有最小化配置服务
+- **Milvus 2.3**: 向量数据库（RAG功能）
+- **Elasticsearch 8.0**: 搜索引擎
+- **Prometheus + Grafana**: 监控系统
+
+#### Daytona沙箱（可选）
+Daytona是开发环境管理工具，用于沙箱代码执行功能。需要在宿主机单独安装：
+
+```bash
+# 安装Daytona
+curl -fsSL https://download.daytona.io/daytona/install.sh | bash
+
+# 启动Daytona服务
+daytona server
+
+# 详细配置请参考：https://docs.daytona.io/
+```
 
 ## 📚 文档
 
