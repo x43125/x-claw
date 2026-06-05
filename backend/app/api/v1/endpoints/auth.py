@@ -13,6 +13,7 @@ from app.core.security import (
     get_current_user
 )
 from app.models import User
+from app.services.api_key_service import api_key_service
 
 router = APIRouter()
 
@@ -152,3 +153,59 @@ async def refresh_token(current_user: dict = Depends(get_current_user)):
         access_token=access_token,
         user=current_user
     )
+
+
+class APIKeyRequest(BaseModel):
+    """API Key配置请求"""
+    provider: str  # zhipu, openai
+    api_key: str
+    model: str = "glm-4"
+
+
+@router.post("/api-key")
+async def save_api_key(
+    api_key_data: APIKeyRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """保存API Key"""
+    user_id = int(current_user["user_id"])
+    
+    success = api_key_service.save_api_key(
+        user_id=user_id,
+        provider=api_key_data.provider,
+        api_key=api_key_data.api_key,
+        model=api_key_data.model
+    )
+    
+    if success:
+        return {"message": "API Key保存成功"}
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="API Key保存失败"
+        )
+
+
+@router.get("/api-key")
+async def get_api_key(
+    provider: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """获取API Key"""
+    user_id = int(current_user["user_id"])
+    
+    api_key_info = api_key_service.get_api_key(user_id, provider)
+    
+    if api_key_info:
+        return {
+            "provider": provider,
+            "model": api_key_info.get("model"),
+            "has_key": True,
+            "api_key": "***" + api_key_info["api_key"][-4:]  # 只显示最后4位
+        }
+    else:
+        return {
+            "provider": provider,
+            "has_key": False,
+            "model": "glm-4" if provider == "zhipu" else "gpt-4"
+        }
